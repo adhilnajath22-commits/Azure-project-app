@@ -8,3 +8,7 @@ variable "location" {
   description = "Azure region for all resources"
   default     = "southindia"
 }
+variable "suffix" {
+  type        = string
+  description = "Short unique text added to globally unique names"
+}
