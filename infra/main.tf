@@ -74,3 +74,36 @@ resource "azurerm_log_analytics_workspace" "main" {
   retention_in_days   = 30
   daily_quota_gb      = 0.5
 }
+resource "azurerm_kubernetes_cluster" "main" {
+  name                = "aks-capstone"
+  location            = azurerm_resource_group.main.location
+  resource_group_name = azurerm_resource_group.main.name
+  dns_prefix          = "aks-capstone"
+  sku_tier            = "Free"
+
+  node_os_upgrade_channel = "None"
+
+  default_node_pool {
+    name           = "system"
+    node_count     = 2
+    vm_size        = "Standard_D2s_v5"
+    vnet_subnet_id = azurerm_subnet.aks.id
+  }
+
+  identity {
+    type = "SystemAssigned"
+  }
+
+  network_profile {
+    network_plugin      = "azure"
+    network_plugin_mode = "overlay"
+    pod_cidr            = "10.244.0.0/16"
+    service_cidr        = "10.100.0.0/16"
+    dns_service_ip      = "10.100.0.10"
+    load_balancer_sku   = "standard"
+  }
+
+  oms_agent {
+    log_analytics_workspace_id = azurerm_log_analytics_workspace.main.id
+  }
+}
