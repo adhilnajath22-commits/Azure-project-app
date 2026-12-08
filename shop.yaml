@@ -14,7 +14,7 @@ spec:
     spec:
       containers:
         - name: shop
-          image: shop:1
+          image: acradhil417.azurecr.io/shop:1
           imagePullPolicy: IfNotPresent
           ports:
             - containerPort: 5000
