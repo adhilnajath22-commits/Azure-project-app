@@ -2,7 +2,7 @@ pipeline {
     agent any
 
     environment {
-        ACR_LOGIN_SERVER = 'acradhi417.azurecr.io'
+        ACR_LOGIN_SERVER = 'acradhil417.azurecr.io'
         IMAGE_NAME = 'shop'
     }
 
