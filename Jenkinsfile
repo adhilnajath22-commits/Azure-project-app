@@ -1,6 +1,11 @@
 pipeline {
     agent any
 
+    environment {
+        ACR_LOGIN_SERVER = 'acradhi417.azurecr.io'
+        IMAGE_NAME = 'shop'
+    }
+
     stages {
         stage('Checkout') {
             steps {
@@ -10,14 +15,23 @@ pipeline {
 
         stage('Build Docker Image') {
             steps {
-                echo 'Building Flask application Docker image'
-                sh 'docker build -t shop:${BUILD_NUMBER} .'
+                sh 'docker build -t ${ACR_LOGIN_SERVER}/${IMAGE_NAME}:${BUILD_NUMBER} .'
             }
         }
 
-        stage('Verify Docker Image') {
+        stage('Push Image to ACR') {
             steps {
-                sh 'docker images shop'
+                withCredentials([usernamePassword(
+                    credentialsId: 'acr-credentials',
+                    usernameVariable: 'ACR_USERNAME',
+                    passwordVariable: 'ACR_PASSWORD'
+                )]) {
+                    sh '''
+                        echo "$ACR_PASSWORD" | docker login "$ACR_LOGIN_SERVER" --username "$ACR_USERNAME" --password-stdin
+                        docker push "$ACR_LOGIN_SERVER/$IMAGE_NAME:$BUILD_NUMBER"
+                        docker logout "$ACR_LOGIN_SERVER"
+                    '''
+                }
             }
         }
     }
