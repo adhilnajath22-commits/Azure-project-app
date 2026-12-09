@@ -1,0 +1,19 @@
+FROM docker:cli AS docker
+
+FROM jenkins/jenkins:lts-jdk21
+
+USER root
+
+# Install CA certificates and curl
+RUN apt-get update && \
+    apt-get install -y --no-install-recommends ca-certificates curl && \
+    rm -rf /var/lib/apt/lists/*
+
+# Copy Docker CLI
+COPY --from=docker /usr/local/bin/docker /usr/local/bin/docker
+
+# Install kubectl
+RUN KUBECTL_VERSION=$(curl -L -s https://dl.k8s.io/release/stable.txt) && \
+    curl -L -o /usr/local/bin/kubectl \
+    "https://dl.k8s.io/release/${KUBECTL_VERSION}/bin/linux/amd64/kubectl" && \
+    chmod +x /usr/local/bin/kubectl

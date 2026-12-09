@@ -5,3 +5,5 @@ __pycache__/
 *.tfstate.*
 .terraform/
 *.tfvars
+aks-kubeconfig.yaml
+*.yaml.secret

@@ -34,5 +34,23 @@ pipeline {
                 }
             }
         }
+
+        stage('Deploy to AKS') {
+            steps {
+                withCredentials([file(
+                    credentialsId: '13edd026-3f48-4647-9b02-c4b1cc71ae06',
+                    variable: 'KUBECONFIG'
+                )]) {
+                    sh '''
+                        kubectl --kubeconfig "$KUBECONFIG" \
+                        set image deployment/shop \
+                        shop=$ACR_LOGIN_SERVER/$IMAGE_NAME:$BUILD_NUMBER
+
+                        kubectl --kubeconfig "$KUBECONFIG" \
+                        rollout status deployment/shop
+                    '''
+                }
+            }
+        }
     }
 }
