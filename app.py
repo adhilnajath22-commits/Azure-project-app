@@ -4,7 +4,7 @@ app = Flask(__name__)
 
 @app.route("/")
 def home():
-    return "Hello kubra nidha! Jenkins CI/CD automatic trigger test."
+    return "Hii kubruuu! Jenkins CI/CD automatic trigger test."
 
 @app.route("/health")
 def health():
